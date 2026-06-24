@@ -29,10 +29,6 @@ def send_message(phone: str, text: str):
         return {"error": str(e)}
 
 def send_interactive_buttons(phone: str, body_text: str, button_titles: list):
-    """
-    Sends up to 3 interactive reply buttons to WhatsApp.
-    button_titles: List of strings e.g., ["Account Balance", "Transactions", "Profile"]
-    """
     buttons = []
     for idx, title in enumerate(button_titles):
         buttons.append({
@@ -42,6 +38,8 @@ def send_interactive_buttons(phone: str, body_text: str, button_titles: list):
                 "title": title[:20]
             }
         })
+
+    print(body_text)
 
     payload = {
         "messaging_product": "whatsapp",
@@ -57,4 +55,38 @@ def send_interactive_buttons(phone: str, body_text: str, button_titles: list):
         response = requests.post(URL, json=payload, headers=get_headers())
         return response.json()
     except Exception as e:
+        return {"error": str(e)}
+
+def send_interactive_list(phone: str, body_text: str, button_text: str, menu_title: str, rows: list):
+    payload = {
+        "messaging_product": "whatsapp",
+        "to": phone,
+        "type": "interactive",
+        "interactive": {
+            "type": "list",
+            "body": {
+                "text": body_text
+            },
+            "action": {
+                "button": button_text,
+                "sections": [
+                    {
+                        "title": menu_title,
+                        "rows": rows
+                    }
+                ]
+            }
+        }
+    }
+    
+    try:
+        response = requests.post(URL, json=payload, headers=get_headers())
+        result = response.json()
+        
+        print("List Send Status:", response.status_code)
+        print("List Send Response:", result)
+        
+        return result
+    except Exception as e:
+        print("Error sending interactive list:", e)
         return {"error": str(e)}
